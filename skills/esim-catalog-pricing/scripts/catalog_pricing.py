@@ -30,7 +30,9 @@ REGIONS = set(REGION_TO_AIRALO) | {"Global"}
 
 
 def ok(price, cost):
-    return price * (1 - FEE_PCT) - FEE_FIX > cost
+    # fee rounded up to the cent; keep at least 5 cents of margin (importer rejected sub-cent margins)
+    fee = math.ceil(round((price * FEE_PCT + FEE_FIX) * 100, 6)) / 100
+    return price - fee - cost >= 0.05
 
 
 def floor_price(cost):
