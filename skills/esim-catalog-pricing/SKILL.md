@@ -25,7 +25,8 @@ End-to-end flow to reprice the eSIM catalog and import it on **admin.halloa.app 
 | Case | Price |
 |---|---|
 | Airalo sells the same plan (same country/region, GB and days; or unlimited + days) | 12% below Airalo, rounded down to .x9 |
-| No Airalo match | cost × 1.5, rounded up to .99 |
+| No exact Airalo match | 12% below the cheapest Airalo plan at least as good (data ≥, days ≥, same place); if none, cost × 1.5 rounded up to .99 |
+| Ladder | a bigger plan never costs less than a smaller one in the same destination (raise by $1) |
 | Price not above cost + fee (2.7% + $0.30, rounded up to the cent) | lowest .x9 that leaves at least $0.05 |
 | Floor above $200 | set "Halloa on sale" = No (never delete rows) |
 
