@@ -15,7 +15,8 @@ Rules (Cfir, 2026-12-15):
      price = 12% below Airalo, rounded down to .x9.
   3. No exact Airalo match: 12% below the cheapest Airalo plan that is at least as good (same place, data >= ours,
      days >= ours; unlimited vs unlimited), marked "vs bigger Airalo plan". If none: cost x 1.5, rounded up to .99.
-  3b. Ladder: within one destination a plan never costs less than a smaller plan (less data, fewer or equal days).
+  3b. Ladder: within one destination and type, a plan costs more than every smaller tier and less than every bigger
+      tier. On a clash lower the smaller plan to bigger - $1 if it clears the floor, else raise the bigger one.
   4. Floor: price must exceed cost + payment fee (2.7% + $0.30); else lowest .x9 that does.
   5. Cap $200: if the floor is above 199.99 the row is set to "No" (paused, never deleted).
 """
@@ -122,25 +123,37 @@ def main():
                        "Cost": cost, "Airalo": airalo or dom or "", "Old price": old, "New price": price,
                        "Margin % after fees": round((net - cost) / price * 100, 1), "Rule": rule})
 
-    # ladder: a plan is never cheaper than a smaller plan in the same destination (same type)
+    # ladder (Cfir, 2026-12-15): every plan sits strictly between its tiers in the same destination and type:
+    # more than any smaller plan, less than any bigger plan. On a clash, first lower the smaller plan to
+    # bigger - $1 if that still clears the fee floor; otherwise raise the bigger plan to smaller + $1.
     rep = {x["Halloa product ID"]: x for x in report}
-    for _ in range(5):
+    costs_by_id = {x["Halloa product ID"]: x["Cost"] for x in report}
+
+    def smaller(a, b):  # a is a lower tier than b
+        (da, ta), (db, tb) = a, b
+        if (da == "U") != (db == "U") or (da, ta) == (db, tb):
+            return False
+        return ta <= tb and (da == "U" or da <= db)
+
+    live = [r for r in rows if "_key" in r and r["Halloa on sale"] == "Yes"]
+    for _ in range(20):
         changed = False
-        for r in rows:
-            if "_key" not in r or r["Halloa on sale"] != "Yes":
-                continue
-            c, (d, dd) = r["_key"]
-            for o in rows:
-                if o is r or "_key" not in o or o["Halloa on sale"] != "Yes" or o["_key"][0] != c:
+        for lo in live:
+            for hi in live:
+                if lo is hi or lo["_key"][0] != hi["_key"][0] or not smaller(lo["_key"][1], hi["_key"][1]):
                     continue
-                od, odd = o["_key"][1]
-                if (d == "U") != (od == "U") or odd > dd or (d != "U" and od > d) or (od, odd) == (d, dd):
+                plo, phi = float(lo["Launch list retail (USD)"]), float(hi["Launch list retail (USD)"])
+                if plo < phi:
                     continue
-                if float(r["Launch list retail (USD)"]) < float(o["Launch list retail (USD)"]):
-                    np_ = float(o["Launch list retail (USD)"]) + 1.0
-                    r["Launch list retail (USD)"] = f"{np_:.2f}"
-                    x = rep[r["Halloa product ID"]]; x["New price"] = np_; x["Rule"] += " + ladder"
-                    stats["ladder raise"] += 1; changed = True
+                cand = round(phi - 1.0, 2)
+                if cand > 0 and ok(cand, costs_by_id[lo["Halloa product ID"]]):
+                    lo["Launch list retail (USD)"] = f"{cand:.2f}"; x = rep[lo["Halloa product ID"]]
+                else:
+                    hi["Launch list retail (USD)"] = f"{plo + 1.0:.2f}"; x = rep[hi["Halloa product ID"]]
+                x["New price"] = float(lo["Launch list retail (USD)"]) if x is rep[lo["Halloa product ID"]] else float(hi["Launch list retail (USD)"])
+                if "ladder" not in x["Rule"]:
+                    x["Rule"] += " + ladder"
+                stats["ladder fix"] += 1; changed = True
         if not changed:
             break
     for r in rows:
