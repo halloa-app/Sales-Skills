@@ -11,7 +11,7 @@ Examples:
   esim_cost.py --location US,CA --json
   esim_cost.py --mock sample.json      # offline test against a saved response
 """
-import argparse, hashlib, hmac, json, os, sys, time, urllib.request, urllib.error, uuid
+import argparse, csv, hashlib, hmac, json, os, sys, time, urllib.request, urllib.error, uuid
 
 BASE_URL = os.environ.get("ESIM_ACCESS_BASE_URL", "https://api.esimaccess.com")
 ENDPOINT = "/api/v1/open/package/list"
@@ -100,6 +100,7 @@ def main():
     ap.add_argument("--type", default="", help="BASE (default) or TOPUP")
     ap.add_argument("--iccid", default="", help="ICCID, for top-up packages of an existing eSIM")
     ap.add_argument("--json", action="store_true", help="print JSON instead of a table")
+    ap.add_argument("--csv", metavar="FILE", help="write all fields to a CSV file ('-' for stdout)")
     ap.add_argument("--mock", help="read a saved API response JSON file instead of calling the API")
     a = ap.parse_args()
 
@@ -113,6 +114,13 @@ def main():
         for loc in locs:
             payload = {"locationCode": loc, "type": a.type, "packageCode": a.package, "slug": a.slug, "iccid": a.iccid}
             rs += rows(fetch(payload))
+    if a.csv:
+        f = sys.stdout if a.csv == "-" else open(a.csv, "w", newline="")
+        w = csv.DictWriter(f, fieldnames=list(rs[0].keys()) if rs else ["packageCode"])
+        w.writeheader(); w.writerows(rs)
+        if f is not sys.stdout:
+            f.close(); print(f"Wrote {len(rs)} packages to {a.csv}")
+        return
     print(json.dumps(rs, indent=2) if a.json else table(rs))
 
 

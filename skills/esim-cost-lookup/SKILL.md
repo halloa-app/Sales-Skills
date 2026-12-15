@@ -19,6 +19,7 @@ python3 skills/esim-cost-lookup/scripts/esim_cost.py --location US,CA       # se
 python3 skills/esim-cost-lookup/scripts/esim_cost.py --package CKH491       # one package code
 python3 skills/esim-cost-lookup/scripts/esim_cost.py --slug US_1_7          # by slug
 python3 skills/esim-cost-lookup/scripts/esim_cost.py --location US --json   # machine-readable
+python3 skills/esim-cost-lookup/scripts/esim_cost.py --csv esim_costs.csv       # full catalog to CSV
 ```
 Other flags: `--type TOPUP`, `--iccid <iccid>` (top-ups for an eSIM), `--mock file.json` (offline test).
 
