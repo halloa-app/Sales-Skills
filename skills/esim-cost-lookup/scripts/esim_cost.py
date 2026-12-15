@@ -85,6 +85,8 @@ def table(rs):
     if not rs:
         return "No packages found."
     cols = ["packageCode", "name", "location", "dataGB", "days", "costUSD", "retailUSD", "marginUSD"]
+    short = lambda v: v if len(str(v)) <= 20 else f"{str(v)[:14]}..({str(v).count(',') + 1})"
+    rs = [{**r, "location": short(r["location"])} for r in rs]
     w = {c: max(len(c), *(len(str(r[c])) for r in rs)) for c in cols}
     line = lambda r: "  ".join(str(r[c]).ljust(w[c]) for c in cols)
     return "\n".join([line({c: c for c in cols}), "  ".join("-" * w[c] for c in cols)] + [line(r) for r in rs])
