@@ -29,7 +29,7 @@ End-to-end flow to reprice the eSIM catalog and import it on **admin.halloa.app 
 | Floor above $200 | set "Halloa on sale" = No (never delete rows) |
 
 Cost = live eSIM Access `price` / 10000. Unlimited plans use a 1-day "FUP1Mbps" pass: cost = daily × days.
-"xGB/Day" packs **without** FUP are hard-capped, not unlimited: never use them for Unlimited plans.
+Day passes come as "xGB/Day FUP1Mbps" (1 Mbps after the daily cap) or plain "xGB/Day" (512 Kbps after the cap, per the catalog). Both are valid for Unlimited plans; set "FUP speed after cap" to match.
 
 ## Catalog file rules
 - Keep the header and column order exactly. LF line endings, plain 2-decimal numbers (4.99, no $).
