@@ -18,7 +18,8 @@ End-to-end flow to reprice the eSIM catalog and import it on **admin.halloa.app 
      --out esim-catalog-import.csv --report pricing-report.csv
    ```
 5. **Review** the report: price increases, rows on the fee floor, paused rows. Send Cfir the import file + 2-line summary.
-6. **Refused rows** after import: see the table below, fix, and re-send the **whole** file.
+6. **Always update the Drive comparison sheet** after every catalog update (Cfir, 2026-12-15): [Halloa eSIM vs Competitors – Price Comparison](https://docs.google.com/spreadsheets/d/1ggLDoEDbIZbtKQMAjqOxj0QhW5oninzzwVqe83-F1NA/edit?gid=1418262887), tab "Comparison". Use `scripts/sheet_update.py` (steps in its docstring): write C (Halloa price), D (our cost), I (Airalo price, exact matches only) and Q (match); clear stale Airalo "closest" notes in O; never overwrite formula columns or the Summary tab. Read Summary back and report the new counts.
+7. **Refused rows** after import: see the table below, fix, and re-send the **whole** file.
 
 ## Pricing rules (Cfir, 2026-12-15)
 | Case | Price |
